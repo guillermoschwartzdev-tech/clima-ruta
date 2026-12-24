@@ -162,6 +162,9 @@ def smn(salida, corrida):
             for k in r:
                 todo[k][:, h] = r[k]
     controlar(todo)
+    # El modelo da algo más de 100 % en zonas saturadas y frías
+    print(f"Humedad sobre 100 %: {np.mean(todo['h'] > 100):.2%} de los valores")
+    todo["h"] = np.minimum(todo["h"], 100)
     todo["d"][todo["d"] == 36] = 0
     n = int(LADO / PASO) ** 2
     (salida / "smn").mkdir(parents=True, exist_ok=True)
@@ -175,7 +178,7 @@ def smn(salida, corrida):
 
 def controlar(t):
     """Frena la publicación si los números no tienen sentido."""
-    for k, a, b in (("t", -45, 52), ("h", 0, 105), ("p", 0, 3000), ("v", 0, 260), ("d", 0, 36)):
+    for k, a, b in (("t", -45, 52), ("h", 0, 130), ("p", 0, 3000), ("v", 0, 260), ("d", 0, 36)):
         x = t[k][t[k] != -99]
         if x.size < t[k].size * 0.98 or x.min() < a or x.max() > b:
             raise RuntimeError(f"Valores raros en {k}: {x.min()} a {x.max()}, faltan {t[k].size - x.size}")
